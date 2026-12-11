@@ -1,0 +1,6 @@
+{
+  "best_val_acc": 0.883,
+  "final_train_loss": 0.16691926176548005,
+  "final_val_loss": 0.36454606318473814,
+  "num_epochs": 10
+}

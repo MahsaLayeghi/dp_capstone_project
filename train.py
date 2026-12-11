@@ -17,30 +17,50 @@ from model import SmallCNN
 
 
 def train_one_epoch(model, loader, criterion, optimizer, device):
-    """One epoch of training. Return (mean_loss, accuracy).
 
-    For each (images, labels) batch:
-      1. images, labels = images.to(device), labels.to(device)
-      2. optimizer.zero_grad()
-      3. logits = model(images)
-      4. loss = criterion(logits, labels)
-      5. loss.backward()
-      6. optimizer.step()
-      7. accumulate loss (weighted by batch size) and count correct predictions.
+    running_loss = 0.0
+    running_correct = 0
+    total = 0
 
-    Return (running_loss/total, running_correct/total).
-    """
-    # TODO: implement
-    raise NotImplementedError("implement train_one_epoch()")
+    for images, labels in loader:
+        images = images.to(device)
+        labels = labels.to(device)
+
+        optimizer.zero_grad()             # Clear gradients from the previous batch
+        logits = model(images)            # Get 10 class scores per image
+        loss = criterion(logits, labels)  # Compare scores with the correct labels
+        loss.backward()                   # Compute gradients for the model's parameters
+        optimizer.step()                  # Update the parameters using those gradients
+
+        batch_size = labels.size(0)
+        running_loss += loss.item() * batch_size
+        predictions = logits.argmax(dim=1)
+        running_correct += (predictions == labels).sum().item()
+        total += batch_size
+
+    return running_loss / total, running_correct / total
 
 
 def evaluate(model, loader, criterion, device):
-    """Evaluate on a dataloader. Return (mean_loss, accuracy).
+    running_loss = 0.0
+    running_correct = 0
+    total = 0
 
-    Wrap the loop in torch.no_grad(). No backward, no step.
-    """
-    # TODO: implement
-    raise NotImplementedError("implement evaluate()")
+    with torch.no_grad():
+        for images, labels in loader:
+            images = images.to(device)
+            labels = labels.to(device)
+
+            logits = model(images)
+            loss = criterion(logits, labels)
+
+            batch_size = labels.size(0)
+            running_loss += loss.item() * batch_size
+            predictions = logits.argmax(dim=1)
+            running_correct += (predictions == labels).sum().item()
+            total += batch_size
+
+    return running_loss / total, running_correct / total
 
 
 def main(num_epochs: int = 10, lr: float = 1e-3, batch_size: int = 64):

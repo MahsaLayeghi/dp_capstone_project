@@ -29,7 +29,9 @@ cat results.json      # see best val accuracy
 
 ## Reflection (150–200 words)
 
-> Replace this section with your reflection on the training curve. Consider:
-> - Did training loss decrease smoothly? Any jumps?
-> - Did val accuracy track train accuracy, or lag / diverge (overfitting signal)?
-> - What one thing would you try next to push val accuracy higher?
+
+My training loss decreased every epoch, from 0.7580 in epoch 1 to 0.1669 in epoch 10. The biggest drop came between epochs 1 and 2, when it fell to 0.4429. After that, the decreases were smaller, with no upward jumps.
+
+Training and validation accuracy improved together at first. By epoch 2, validation accuracy had reached 86.1%, already above the 85% target. Later, training accuracy continued to improve overall while validation accuracy fluctuated. The clearest example was from epoch 9 to epoch 10. Training accuracy rose from 92.9% to 94.0%, while validation accuracy slipped from its peak of 88.3% to 87.9%. The final gap of 6.1 percentage points suggests some overfitting.
+
+For my next experiment, I would randomly shift the training images by one or two pixels. This would let the model see the same clothing item in slightly different positions and could help it recognize patterns across more images. I would keep the validation images and training settings the same, then compare the best validation accuracy with this run’s 88.3%.
